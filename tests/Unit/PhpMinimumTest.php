@@ -124,6 +124,18 @@ class PhpMinimumTest extends TestCase {
 		}
 	}
 
+	public function test_the_suite_runs_on_every_supported_php_and_none_older() {
+		$php = self::composer()['require']['php'] ?? '';
+		foreach ( array( '8.3.0', '8.4.0', '8.5.0' ) as $supported ) {
+			$this->assertTrue( self::accepts( $php, $supported ), "composer.json's php ({$php}) refuses {$supported}." );
+		}
+		foreach ( array( '7.4.0', '8.0.0', '8.1.0', '8.2.0' ) as $unsupported ) {
+			$this->assertFalse( self::accepts( $php, $unsupported ), "composer.json's php ({$php}) still accepts {$unsupported}." );
+		}
+		// The PHP this suite runs on, 8.3 or the tools' 8.5, is one the plugin supports.
+		$this->assertTrue( self::accepts( $php, PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION ), 'This PHP, ' . PHP_VERSION . ', is not one the plugin supports.' );
+	}
+
 	public function test_the_constraint_reader_agrees_with_composer() {
 		$this->assertTrue( self::accepts( '>=7.3', '8.3.0' ) );
 		$this->assertTrue( self::accepts( '^7.2 || ^8.0', '8.3.0' ) );
