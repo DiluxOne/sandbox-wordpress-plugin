@@ -4,7 +4,7 @@
  * Description: A toy plugin where DiluxOne's shared workflows are proved end to end. Not published anywhere.
  * Version: 0.2.0
  * Requires at least: 6.5
- * Requires PHP: 7.4
+ * Requires PHP: 8.3
  * Author: DiluxOne
  * License: GPL-2.0-or-later
  * Text Domain: diluxone-sandbox
