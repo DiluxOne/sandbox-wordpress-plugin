@@ -37,4 +37,9 @@ class PhpMinimumTest extends TestCase {
 		// Composer resolves the dev tools for the oldest supported PHP, even on the tools' PHP.
 		$this->assertSame( self::MINIMUM, $composer['config']['platform']['php'] ?? null );
 	}
+
+	public function test_the_readme_and_the_main_file_both_require_php_8_3() {
+		$this->assertSame( self::MINIMUM, self::requires_php( 'readme.txt' ) );
+		$this->assertSame( self::MINIMUM, self::requires_php( 'diluxone-sandbox.php' ) );
+	}
 }
