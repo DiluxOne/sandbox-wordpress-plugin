@@ -113,9 +113,15 @@ class PhpMinimumTest extends TestCase {
 		// Composer resolves for 8.3, whatever PHP it runs on.
 		$this->assertSame( self::MINIMUM, self::composer()['config']['platform']['php'] ?? null );
 
-		$installed = json_decode( (string) file_get_contents( self::root() . '/vendor/composer/installed.json' ), true );
-		$this->assertNotEmpty( $installed['packages'] ?? array() );
-		foreach ( $installed['packages'] as $package ) {
+		// The committed lock, not vendor/: the tools installed where the suite
+		// runs may have been resolved elsewhere (the base's manifest, another PHP).
+		$lock_file = self::root() . '/composer.lock';
+		$this->assertFileExists( $lock_file, 'composer.lock pins the dev tools resolved for PHP 8.3.' );
+		$lock = json_decode( (string) file_get_contents( $lock_file ), true );
+		$this->assertSame( self::MINIMUM, $lock['platform-overrides']['php'] ?? null );
+		$packages = array_merge( $lock['packages'] ?? array(), $lock['packages-dev'] ?? array() );
+		$this->assertNotEmpty( $packages );
+		foreach ( $packages as $package ) {
 			$php = $package['require']['php'] ?? '*';
 			$this->assertTrue(
 				self::accepts( $php, self::MINIMUM . '.0' ),
