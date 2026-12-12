@@ -42,4 +42,14 @@ class PhpMinimumTest extends TestCase {
 		$this->assertSame( self::MINIMUM, self::requires_php( 'readme.txt' ) );
 		$this->assertSame( self::MINIMUM, self::requires_php( 'diluxone-sandbox.php' ) );
 	}
+
+	public function test_the_changelog_announces_the_breaking_change() {
+		$fragment = self::root() . '/changelog.d/71.md';
+		$this->assertFileExists( $fragment );
+
+		$lines = file( $fragment, FILE_IGNORE_NEW_LINES );
+		$first = (string) ( $lines[0] ?? '' );
+		$this->assertStringStartsWith( '* Breaking changes:', $first );
+		$this->assertStringContainsString( 'PHP ' . self::MINIMUM, $first );
+	}
 }
