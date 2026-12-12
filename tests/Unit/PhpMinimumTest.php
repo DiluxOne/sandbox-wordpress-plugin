@@ -52,4 +52,88 @@ class PhpMinimumTest extends TestCase {
 		$this->assertStringStartsWith( '* Breaking changes:', $first );
 		$this->assertStringContainsString( 'PHP ' . self::MINIMUM, $first );
 	}
+
+	/**
+	 * Whether a Composer `php` constraint as packages write it (`>=7.3`,
+	 * `^7.2 || ^8.0`, `^7.4|^8.0`, `~8.1`, `8.*`) accepts a version.
+	 */
+	private static function accepts( string $constraint, string $version ): bool {
+		foreach ( preg_split( '/\s*\|\|?\s*/', trim( $constraint ) ) as $alternative ) {
+			$all = true;
+			foreach ( preg_split( '/\s*,\s*|\s+/', $alternative ) as $term ) {
+				if ( ! self::accepts_term( $term, $version ) ) {
+					$all = false;
+					break;
+				}
+			}
+			if ( $all ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static function accepts_term( string $term, string $version ): bool {
+		if ( '*' === $term ) {
+			return true;
+		}
+		if ( ! preg_match( '/^(>=|<=|>|<|==|=|!=|\^|~)?v?(\d+(?:\.(?:\d+|\*))*)$/', $term, $m ) ) {
+			self::fail( "Unread php constraint term: {$term}" );
+		}
+		list( , $op, $bound ) = $m;
+		$parts = explode( '.', $bound );
+		if ( in_array( '*', $parts, true ) ) {
+			$fixed = array_slice( $parts, 0, (int) array_search( '*', $parts, true ) );
+			$given = array_slice( explode( '.', $version ), 0, count( $fixed ) );
+			return $fixed === $given;
+		}
+		switch ( $op ) {
+			case '^':
+				$next = ( '0' === $parts[0] && isset( $parts[1] ) ) ? '0.' . ( (int) $parts[1] + 1 ) : ( (int) $parts[0] + 1 ) . '.0';
+				return version_compare( $version, $bound, '>=' ) && version_compare( $version, $next, '<' );
+			case '~':
+				$keep = max( 1, count( $parts ) - 1 );
+				$head = array_slice( $parts, 0, $keep );
+				$head[ $keep - 1 ] = (int) $head[ $keep - 1 ] + 1;
+				return version_compare( $version, $bound, '>=' ) && version_compare( $version, implode( '.', $head ), '<' );
+			case '':
+			case '=':
+			case '==':
+				return version_compare( $version, $bound, '==' );
+			default:
+				return version_compare( $version, $bound, $op );
+		}
+	}
+
+	public function test_no_npm_manifest_and_every_dev_tool_resolves_on_php_8_3() {
+		foreach ( array( 'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml' ) as $manifest ) {
+			$this->assertFileDoesNotExist( self::root() . '/' . $manifest );
+		}
+
+		// Composer resolves for 8.3, whatever PHP it runs on.
+		$this->assertSame( self::MINIMUM, self::composer()['config']['platform']['php'] ?? null );
+
+		$installed = json_decode( (string) file_get_contents( self::root() . '/vendor/composer/installed.json' ), true );
+		$this->assertNotEmpty( $installed['packages'] ?? array() );
+		foreach ( $installed['packages'] as $package ) {
+			$php = $package['require']['php'] ?? '*';
+			$this->assertTrue(
+				self::accepts( $php, self::MINIMUM . '.0' ),
+				"{$package['name']} {$package['version']} needs PHP {$php}, which 8.3 does not meet."
+			);
+		}
+	}
+
+	public function test_the_constraint_reader_agrees_with_composer() {
+		$this->assertTrue( self::accepts( '>=7.3', '8.3.0' ) );
+		$this->assertTrue( self::accepts( '^7.2 || ^8.0', '8.3.0' ) );
+		$this->assertTrue( self::accepts( '^7.4|^8.0', '8.3.0' ) );
+		$this->assertTrue( self::accepts( '~8.1', '8.3.0' ) );
+		$this->assertTrue( self::accepts( '8.*', '8.3.0' ) );
+		$this->assertTrue( self::accepts( '>=8.1 <8.5', '8.3.0' ) );
+		$this->assertFalse( self::accepts( '>=8.4', '8.3.0' ) );
+		$this->assertFalse( self::accepts( '^7.4', '8.3.0' ) );
+		$this->assertFalse( self::accepts( '~8.4.0', '8.3.0' ) );
+		$this->assertFalse( self::accepts( '>=7.4, <8.3', '8.3.0' ) );
+	}
 }
