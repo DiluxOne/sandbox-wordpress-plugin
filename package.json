@@ -1,0 +1,9 @@
+{
+  "name": "diluxone-sandbox-dev",
+  "private": true,
+  "description": "wp-env for the sandbox's integration suite (DiluxOne/.github#1211).",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "@wordpress/env": "^12.3.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "core": null,
+  "plugins": ["."],
+  "lifecycleScripts": {
+    "afterStart": "npx wp-env run cli wp language core install es_AR && npx wp-env run tests-cli wp language core install es_AR"
+  }
+}

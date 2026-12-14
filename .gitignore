@@ -1,3 +1,5 @@
 vendor/
 .phpunit.result.cache
 languages/*.mo
+node_modules/
+build/
