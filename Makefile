@@ -13,3 +13,5 @@ test: install
 	vendor/bin/phpunit
 
 pre-pr: lint test
+
+include dx.mk
