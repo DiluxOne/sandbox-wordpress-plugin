@@ -1,0 +1,17 @@
+{
+  "kind": "lane-decision",
+  "issue": 65,
+  "lane": "org-sync",
+  "decided_by": "policy",
+  "decided": "policy",
+  "rule": "policy/autonomy.yml#lanes.org-sync",
+  "policy": "DiluxOne/.github@f894561aa81e1366e5203c43ee593ced6d03466d",
+  "at": "2026-12-25T09:34:29Z",
+  "run": "https://github.com/DiluxOne/sandbox-wordpress-plugin/actions/runs/51763578341",
+  "evidence": {
+    "label": "lane:org-sync",
+    "pull_request": 66,
+    "verdict": "accept",
+    "why": "accepted by policy: lane org-sync, a callers run of sync-repos.py by dilux-bot bringing it in line with DiluxOne/.github@6520c29e8711"
+  }
+}
